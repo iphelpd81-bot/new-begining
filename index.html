@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="description" content="A Night Written in Stars — A magical birthday experience for Madam Ji" />
+  <meta name="theme-color" content="#0a0e27" />
+  <title>A Night Written in Stars · Madam Ji</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Custom Cursor Glow -->
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+  <!-- ===================== SCENE 1: LOADING ===================== -->
+  <div id="loadingScreen" class="scene loading-screen" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Loading magical night">
+    <div class="loading-content">
+      <div class="loading-moon">
+        <div class="moon-glow"></div>
+        <div class="moon-body"></div>
+      </div>
+      <p class="loading-text">Writing your night in stars…</p>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span class="progress-percent" id="progressPercent">0%</span>
+    </div>
+    <canvas id="loadingStars" class="loading-stars-canvas"></canvas>
+  </div>
+
+  <!-- ===================== SCENE 2: PASSWORD ===================== -->
+  <div id="passwordScreen" class="scene password-screen hidden" aria-hidden="true">
+    <div class="password-card glass">
+      <div class="seal-icon" aria-hidden="true">✦</div>
+      <h2 class="password-title">A Secret Night</h2>
+      <p class="password-subtitle">Enter the key to open the stars</p>
+      <form id="passwordForm" autocomplete="off">
+        <input
+          type="password"
+          id="passwordInput"
+          class="password-input"
+          placeholder="Password"
+          aria-label="Enter password"
+          maxlength="32"
+        />
+        <button type="submit" class="btn-unlock" id="unlockBtn">
+          <span>Unlock</span>
+          <span class="btn-sparkle">✧</span>
+        </button>
+      </form>
+      <p class="password-hint">Hint: her name, all lowercase</p>
+      <p class="password-error" id="passwordError" role="alert"></p>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN EXPERIENCE ===================== -->
+  <main id="mainExperience" class="main-experience hidden" aria-hidden="true">
+
+    <!-- Music Control -->
+    <div class="music-control glass" id="musicControl">
+      <button id="musicToggle" class="music-btn" aria-label="Play music" title="Music">
+        <svg class="icon-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="icon-pause hidden" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+      <input type="range" id="volumeSlider" class="volume-slider" min="0" max="1" step="0.05" value="0.45" aria-label="Volume" />
+    </div>
+
+    <audio id="bgMusic" loop preload="auto">
+      <source src="music/background.mp3" type="audio/mpeg" />
+    </audio>
+
+    <!-- Night Sky Canvas (stars, shooting stars, particles) -->
+    <canvas id="skyCanvas" class="sky-canvas" aria-hidden="true"></canvas>
+
+    <!-- Animated Moon -->
+    <div class="moon-container" id="moonContainer" aria-hidden="true">
+      <div class="moon">
+        <div class="moon-crater c1"></div>
+        <div class="moon-crater c2"></div>
+        <div class="moon-crater c3"></div>
+      </div>
+      <div class="moon-halo"></div>
+    </div>
+
+    <!-- Clouds -->
+    <div class="clouds" id="clouds" aria-hidden="true">
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+      <div class="cloud cloud-4"></div>
+    </div>
+
+    <!-- Fog layers -->
+    <div class="fog fog-1" aria-hidden="true"></div>
+    <div class="fog fog-2" aria-hidden="true"></div>
+
+    <!-- Floating petals / butterflies containers -->
+    <div id="petalsContainer" class="fx-layer" aria-hidden="true"></div>
+    <div id="butterfliesContainer" class="fx-layer" aria-hidden="true"></div>
+    <div id="sparklesContainer" class="fx-layer" aria-hidden="true"></div>
+    <div id="confettiContainer" class="fx-layer" aria-hidden="true"></div>
+    <div id="fireworksContainer" class="fx-layer" aria-hidden="true"></div>
+    <div id="heartsContainer" class="fx-layer" aria-hidden="true"></div>
+
+    <!-- ===================== SCENE 3–5: CINEMATIC STORY ===================== -->
+    <section id="storyScene" class="scene story-scene">
+      <div class="story-text-wrap">
+        <p class="story-line" id="storyLine" aria-live="polite"></p>
+      </div>
+
+      <div class="name-reveal hidden" id="nameReveal">
+        <span class="name-sparkle left">✨</span>
+        <h1 class="name-text" id="nameText"></h1>
+        <span class="name-sparkle right">✨</span>
+      </div>
+
+      <div class="birthday-reveal hidden" id="birthdayReveal">
+        <h2 class="birthday-title">Happy Birthday</h2>
+        <h3 class="birthday-name">Madam Ji <span class="heart-pulse">❤️</span></h3>
+        <p class="birthday-tagline">A Night Written in Stars</p>
+        <button class="btn-continue glass" id="btnToLetter">Open Your Letter</button>
+      </div>
+    </section>
+
+    <!-- ===================== SCENE 6: LOVE LETTER ===================== -->
+    <section id="letterScene" class="scene letter-scene hidden">
+      <div class="letter-stage">
+        <div class="envelope" id="envelope">
+          <div class="envelope-flap"></div>
+          <div class="envelope-body">
+            <div class="wax-seal" id="waxSeal">
+              <span>M</span>
+            </div>
+          </div>
+          <p class="envelope-hint">Click to open</p>
+        </div>
+
+        <div class="letter-paper hidden" id="letterPaper">
+          <div class="paper-texture">
+            <button class="letter-close" id="letterClose" aria-label="Close letter">×</button>
+            <h3 class="letter-heading">My Dearest Madam Ji,</h3>
+            <div class="letter-body">
+              <p>On this night written in stars, the universe paused — just long enough to celebrate you.</p>
+              <p>Your smile has always been the soft light that finds its way through every dark sky. Your kindness turns ordinary moments into something golden, something unforgettable.</p>
+              <p>May this year bring you every dream that still waits among the constellations — wrapped in peace, laughter, and love that never fades.</p>
+              <p>You are magic. You are home. You are infinitely cherished.</p>
+              <p class="letter-sign">With all my heart,<br/><em>Someone who believes in your light</em></p>
+            </div>
+            <p class="letter-footer">✦ Happy Birthday ✦</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn-continue glass letter-next hidden" id="btnToGallery">See Your Memories</button>
+    </section>
+
+    <!-- ===================== SCENE 7: GALLERY ===================== -->
+    <section id="galleryScene" class="scene gallery-scene hidden">
+      <header class="section-header">
+        <h2 class="section-title">Moments That Sparkle</h2>
+        <p class="section-sub">A little constellation of you</p>
+      </header>
+      <div class="gallery-grid" id="galleryGrid">
+        <!-- Polaroids injected / static placeholders -->
+        <article class="polaroid" data-index="0">
+          <div class="polaroid-inner">
+            <div class="polaroid-photo" style="background-image:url('images/gallery-1.jpg')"></div>
+            <p class="polaroid-caption">That smile</p>
+          </div>
+        </article>
+        <article class="polaroid" data-index="1">
+          <div class="polaroid-inner">
+            <div class="polaroid-photo" style="background-image:url('images/gallery-2.jpg')"></div>
+            <p class="polaroid-caption">Quiet magic</p>
+          </div>
+        </article>
+        <article class="polaroid" data-index="2">
+          <div class="polaroid-inner">
+            <div class="polaroid-photo" style="background-image:url('images/gallery-3.jpg')"></div>
+            <p class="polaroid-caption">Golden hour</p>
+          </div>
+        </article>
+        <article class="polaroid" data-index="3">
+          <div class="polaroid-inner">
+            <div class="polaroid-photo" style="background-image:url('images/gallery-4.jpg')"></div>
+            <p class="polaroid-caption">Your light</p>
+          </div>
+        </article>
+        <article class="polaroid" data-index="4">
+          <div class="polaroid-inner">
+            <div class="polaroid-photo" style="background-image:url('images/gallery-5.jpg')"></div>
+            <p class="polaroid-caption">Dreaming</p>
+          </div>
+        </article>
+        <article class="polaroid" data-index="5">
+          <div class="polaroid-inner">
+            <div class="polaroid-photo" style="background-image:url('images/gallery-6.jpg')"></div>
+            <p class="polaroid-caption">Forever star</p>
+          </div>
+        </article>
+      </div>
+      <button class="btn-continue glass" id="btnToReasons">Why You're Amazing</button>
+    </section>
+
+    <!-- Lightbox -->
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Photo viewer">
+      <button class="lightbox-close" id="lightboxClose" aria-label="Close">×</button>
+      <img id="lightboxImg" src="" alt="Memory" />
+      <p id="lightboxCaption" class="lightbox-caption"></p>
+    </div>
+
+    <!-- ===================== SCENE 8: REASONS ===================== -->
+    <section id="reasonsScene" class="scene reasons-scene hidden">
+      <header class="section-header">
+        <h2 class="section-title">Reasons You're Amazing</h2>
+        <p class="section-sub">A few stars among countless</p>
+      </header>
+      <div class="reasons-grid" id="reasonsGrid">
+        <article class="reason-card glass" data-reveal>
+          <span class="reason-icon">🌙</span>
+          <h3>Your Presence</h3>
+          <p>You turn any room into a softer, kinder place — like moonlight on water.</p>
+        </article>
+        <article class="reason-card glass" data-reveal>
+          <span class="reason-icon">💫</span>
+          <h3>Your Kindness</h3>
+          <p>Quiet, genuine, and powerful enough to rewrite someone's entire day.</p>
+        </article>
+        <article class="reason-card glass" data-reveal>
+          <span class="reason-icon">🌸</span>
+          <h3>Your Grace</h3>
+          <p>Even in chaos, you move with an elegance the stars would envy.</p>
+        </article>
+        <article class="reason-card glass" data-reveal>
+          <span class="reason-icon">✨</span>
+          <h3>Your Smile</h3>
+          <p>It doesn't just brighten nights — it invents new constellations.</p>
+        </article>
+        <article class="reason-card glass" data-reveal>
+          <span class="reason-icon">🦋</span>
+          <h3>Your Strength</h3>
+          <p>Soft on the outside, unbreakable where it matters most.</p>
+        </article>
+        <article class="reason-card glass" data-reveal>
+          <span class="reason-icon">💌</span>
+          <h3>Your Heart</h3>
+          <p>The rarest gift — you love in a way that makes people feel seen.</p>
+        </article>
+      </div>
+      <button class="btn-continue glass" id="btnToCake">Make a Wish</button>
+    </section>
+
+    <!-- ===================== SCENE 9: CAKE ===================== -->
+    <section id="cakeScene" class="scene cake-scene hidden">
+      <header class="section-header">
+        <h2 class="section-title">Blow Out the Candles</h2>
+        <p class="section-sub">Click the cake to make your wish</p>
+      </header>
+      <div class="cake-stage">
+        <div class="cake" id="birthdayCake" role="button" tabindex="0" aria-label="Birthday cake — click to blow out candles">
+          <div class="cake-top">
+            <div class="candle" data-lit="true"><div class="flame"></div><div class="wick"></div></div>
+            <div class="candle" data-lit="true"><div class="flame"></div><div class="wick"></div></div>
+            <div class="candle" data-lit="true"><div class="flame"></div><div class="wick"></div></div>
+            <div class="candle" data-lit="true"><div class="flame"></div><div class="wick"></div></div>
+            <div class="candle" data-lit="true"><div class="flame"></div><div class="wick"></div></div>
+          </div>
+          <div class="cake-layer layer-frosting"></div>
+          <div class="cake-layer layer-mid"></div>
+          <div class="cake-layer layer-base"></div>
+          <div class="cake-plate"></div>
+          <div class="smoke-layer" id="smokeLayer"></div>
+        </div>
+        <p class="cake-status" id="cakeStatus">Tap the cake…</p>
+      </div>
+      <button class="btn-continue glass hidden" id="btnToGift">Open Your Gift</button>
+    </section>
+
+    <!-- ===================== SCENE 10: GIFT ===================== -->
+    <section id="giftScene" class="scene gift-scene hidden">
+      <header class="section-header">
+        <h2 class="section-title">A Gift for You</h2>
+        <p class="section-sub">Tap the box to unwrap</p>
+      </header>
+      <div class="gift-stage">
+        <div class="gift-box" id="giftBox" role="button" tabindex="0" aria-label="Gift box — click to open">
+          <div class="gift-lid" id="giftLid">
+            <div class="gift-bow">
+              <div class="bow-loop left"></div>
+              <div class="bow-loop right"></div>
+              <div class="bow-center"></div>
+            </div>
+            <div class="gift-ribbon-h"></div>
+          </div>
+          <div class="gift-body">
+            <div class="gift-ribbon-v"></div>
+          </div>
+        </div>
+        <div class="gift-message hidden" id="giftMessage">
+          <p class="gift-wish">May every dream you hold become a constellation you can walk among.</p>
+          <p class="gift-wish-name">Happy Birthday, Madam Ji ✨</p>
+        </div>
+      </div>
+      <button class="btn-continue glass hidden" id="btnToEnding">Until the Stars…</button>
+    </section>
+
+    <!-- ===================== ENDING ===================== -->
+    <section id="endingScene" class="scene ending-scene hidden">
+      <div class="ending-content">
+        <p class="ending-line">May every dream you have become reality.</p>
+        <h2 class="ending-title">Happy Birthday Madam Ji <span>❤️</span></h2>
+        <p class="ending-theme">A Night Written in Stars</p>
+        <p class="ending-forever">The stars will keep twinkling for you — forever.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Skip / accessibility -->
+  <a href="#mainExperience" class="skip-link">Skip to content</a>
+
+  <script src="script.js"></script>
+</body>
+</html>
